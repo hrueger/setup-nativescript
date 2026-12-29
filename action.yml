@@ -1,9 +1,6 @@
 name: 'Setup NativeScript'
 description: 'A GitHub Action to setup the NativeScript development environment on Windows, Linux and MacOSX.'
 author: 'hrueger'
-runs:
-  using: 'node12'
-  main: 'dist/index.js'
 branding:
   icon: 'download-cloud'  
   color: 'blue'
@@ -12,3 +9,28 @@ inputs:
     description: 'The version of the NativeScript CLI to be installed'
     required: false
     default: 'latest'
+  cache:
+    description: 'Cache npm downloads for the NativeScript CLI across workflow runs'
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Cache NativeScript CLI downloads
+      if: inputs.cache == 'true'
+      uses: actions/cache@v5
+      continue-on-error: true
+      with:
+        path: ${{ runner.temp }}/setup-nativescript-npm/_cacache
+        key: setup-nativescript-npm-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.nativescript-version }}
+    - name: Set up NativeScript
+      shell: node "{0}"
+      env:
+        INPUT_NATIVESCRIPT-VERSION: ${{ inputs.nativescript-version }}
+        USE_NPM_CACHE: ${{ inputs.cache == 'true' }}
+      run: |
+        const path = require('path')
+        if (process.env.USE_NPM_CACHE === 'true') {
+          process.env.npm_config_cache = path.join(process.env.RUNNER_TEMP, 'setup-nativescript-npm')
+        }
+        require(path.join(process.env.GITHUB_ACTION_PATH, 'dist/index.js'))

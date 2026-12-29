@@ -6,6 +6,7 @@
   "main": "lib/main.js",
   "scripts": {
     "build": "tsc",
+    "test": "node --test __tests__/cache.test.js",
     "format": "prettier --write **/*.ts",
     "format-check": "prettier --check **/*.ts",
     "pack": "ncc build",
